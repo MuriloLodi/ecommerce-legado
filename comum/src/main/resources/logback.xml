@@ -1,0 +1,15 @@
+<configuration>
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %highlight(%-5level) [%logger{0}] %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="br.edu.utfpr" level="DEBUG"/>
+    <logger name="org.mongodb" level="WARN"/>
+    <logger name="com.rabbitmq" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

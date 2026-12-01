@@ -1,0 +1,8 @@
+[
+  { "cep": "85902490", "logradouro": "Rua Cristo Rei", "bairro": "Vila Becker", "cidade": "Toledo", "uf": "PR" },
+  { "cep": "85900000", "logradouro": "Rua Barão do Rio Branco", "bairro": "Centro", "cidade": "Toledo", "uf": "PR" },
+  { "cep": "85903000", "logradouro": "Avenida Parigot de Souza", "bairro": "Jardim Porto Alegre", "cidade": "Toledo", "uf": "PR" },
+  { "cep": "85810000", "logradouro": "Avenida Brasil", "bairro": "Centro", "cidade": "Cascavel", "uf": "PR" },
+  { "cep": "80010000", "logradouro": "Rua XV de Novembro", "bairro": "Centro", "cidade": "Curitiba", "uf": "PR" },
+  { "cep": "01310100", "logradouro": "Avenida Paulista", "bairro": "Bela Vista", "cidade": "São Paulo", "uf": "SP" }
+]

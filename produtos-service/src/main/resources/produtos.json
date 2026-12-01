@@ -1,0 +1,10 @@
+[
+  { "id": "P001", "nome": "Notebook Gamer 15\"", "preco": 5899.90, "estoque": 8 },
+  { "id": "P002", "nome": "Mouse Sem Fio", "preco": 149.90, "estoque": 40 },
+  { "id": "P003", "nome": "Teclado Mecânico", "preco": 389.00, "estoque": 25 },
+  { "id": "P004", "nome": "Monitor 27\" 144Hz", "preco": 1499.00, "estoque": 12 },
+  { "id": "P005", "nome": "Headset 7.1", "preco": 299.90, "estoque": 30 },
+  { "id": "P006", "nome": "SSD NVMe 1TB", "preco": 459.90, "estoque": 50 },
+  { "id": "P007", "nome": "Webcam Full HD", "preco": 219.00, "estoque": 18 },
+  { "id": "P008", "nome": "Cadeira Gamer", "preco": 1199.00, "estoque": 6 }
+]

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Web</title>
+<style>
+  :root { --borda: #e3e3e8; --texto: #1d1d22; --suave: #6b6b76; --destaque: #1f6feb; --ok: #1a7f37; --erro: #cf222e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--texto); background: #f6f6f8; }
+  header { background: #fff; border-bottom: 1px solid var(--borda); padding: 16px 32px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 20px; }
+  header span { color: var(--suave); font-size: 13px; }
+  main { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 24px 32px; max-width: 1280px; margin: 0 auto; }
+  h2 { font-size: 16px; margin: 0 0 16px; }
+  .catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .produto { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .produto strong { font-size: 15px; }
+  .produto .preco { font-size: 18px; font-weight: 600; }
+  .produto .estoque { color: var(--suave); font-size: 12px; }
+  .produto input { width: 72px; }
+  aside { display: flex; flex-direction: column; gap: 24px; }
+  .painel { background: #fff; border: 1px solid var(--borda); border-radius: 10px; padding: 20px; }
+  label { display: block; font-size: 12px; color: var(--suave); margin: 12px 0 4px; }
+  input { width: 100%; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 6px; font: inherit; }
+  .linha { display: flex; gap: 8px; }
+  .linha > * { flex: 1; }
+  button { background: var(--destaque); color: #fff; border: 0; border-radius: 6px; padding: 10px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.secundario { background: #eef1f6; color: var(--texto); }
+  button:disabled { opacity: .5; cursor: default; }
+  .total { display: flex; justify-content: space-between; font-weight: 600; margin-top: 16px; }
+  .confirmar { width: 100%; margin-top: 16px; }
+  .status { font-weight: 600; }
+  .status.CONCLUIDA { color: var(--ok); }
+  .status.PAGAMENTO_RECUSADO { color: var(--erro); }
+  ol { padding-left: 18px; margin: 12px 0 0; font-size: 13px; }
+  ol li { margin-bottom: 6px; }
+  ol small { color: var(--suave); display: block; }
+  .aviso { color: var(--erro); font-size: 13px; margin-top: 8px; min-height: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Loja Web</h1>
+  <span>sistema legado · comunicação síncrona</span>
+</header>
+<main>
+  <section>
+    <h2>Catálogo</h2>
+    <div class="catalogo" id="catalogo"></div>
+  </section>
+  <aside>
+    <div class="painel">
+      <h2>Finalizar compra</h2>
+      <label>Nome</label><input id="cliente" value="Murilo">
+      <label>E-mail</label><input id="email" value="murilo@email.com">
+      <label>Cartão</label><input id="cartao" value="4111 1111 1111 1234">
+      <label>CEP</label>
+      <div class="linha"><input id="cep" placeholder="85902490"><button class="secundario" id="buscarCep">Buscar</button></div>
+      <label>Rua</label><input id="logradouro">
+      <div class="linha">
+        <div><label>Número</label><input id="numero"></div>
+        <div><label>Bairro</label><input id="bairro"></div>
+      </div>
+      <div class="linha">
+        <div><label>Cidade</label><input id="cidade"></div>
+        <div><label>UF</label><input id="uf"></div>
+      </div>
+      <label>Valor do pagamento (R$)</label><input id="valor" type="number" step="0.01">
+      <div class="total"><span>Total dos itens</span><span id="total">R$ 0,00</span></div>
+      <button class="confirmar" id="confirmar">Confirmar compra</button>
+      <div class="aviso" id="aviso"></div>
+    </div>
+    <div class="painel" id="acompanhamento" hidden>
+      <h2>Compra <span id="compraId"></span></h2>
+      <div>Status: <span class="status" id="status"></span></div>
+      <ol id="historico"></ol>
+    </div>
+  </aside>
+</main>
+<script>
+  const real = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const $ = id => document.getElementById(id);
+  let produtos = [];
+  let acompanhando;
+
+  async function carregarCatalogo() {
+    produtos = await (await fetch('/api/produtos')).json();
+    $('catalogo').innerHTML = produtos.map(p => `
+      <div class="produto">
+        <strong>${p.nome}</strong>
+        <span class="preco">${real(p.preco)}</span>
+        <span class="estoque">${p.estoque} em estoque</span>
+        <input type="number" min="0" value="0" data-id="${p.id}">
+      </div>`).join('');
+    document.querySelectorAll('[data-id]').forEach(i => i.addEventListener('input', atualizarTotal));
+  }
+
+  function itensEscolhidos() {
+    return [...document.querySelectorAll('[data-id]')]
+      .map(i => ({ produtoId: i.dataset.id, quantidade: Number(i.value) }))
+      .filter(i => i.quantidade > 0);
+  }
+
+  function atualizarTotal() {
+    const total = itensEscolhidos().reduce((soma, i) => soma + produtos.find(p => p.id === i.produtoId).preco * i.quantidade, 0);
+    $('total').textContent = real(total);
+    $('valor').value = total.toFixed(2);
+  }
+
+  $('buscarCep').onclick = async () => {
+    const resposta = await fetch('/api/cep/' + $('cep').value);
+    if (!resposta.ok) { $('aviso').textContent = 'CEP não encontrado'; return; }
+    const e = await resposta.json();
+    ['logradouro', 'bairro', 'cidade', 'uf'].forEach(c => $(c).value = e[c]);
+    $('aviso').textContent = '';
+    $('numero').focus();
+  };
+
+  $('confirmar').onclick = async () => {
+    const corpo = {
+      cliente: $('cliente').value, email: $('email').value, cartao: $('cartao').value,
+      itens: itensEscolhidos(),
+      endereco: { cep: $('cep').value, logradouro: $('logradouro').value, numero: $('numero').value,
+                  bairro: $('bairro').value, cidade: $('cidade').value, uf: $('uf').value },
+      valorPagamento: Number($('valor').value)
+    };
+    const resposta = await fetch('/api/compras', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+    const dados = await resposta.json();
+    if (!resposta.ok) { $('aviso').textContent = dados.erro; return; }
+    $('aviso').textContent = '';
+    acompanhar(dados.id);
+  };
+
+  function acompanhar(id) {
+    clearInterval(acompanhando);
+    $('acompanhamento').hidden = false;
+    $('compraId').textContent = id.slice(-6);
+    const atualizar = async () => {
+      const compra = await (await fetch('/api/compras/' + id)).json();
+      $('status').textContent = compra.status;
+      $('status').className = 'status ' + compra.status;
+      $('historico').innerHTML = compra.historico.map(h =>
+        `<li>${h.status}<small>${h.detalhe} · ${new Date(h.em).toLocaleTimeString('pt-BR')}</small></li>`).join('');
+      if (['CONCLUIDA', 'PAGAMENTO_RECUSADO'].includes(compra.status)) { clearInterval(acompanhando); carregarCatalogo(); }
+    };
+    atualizar();
+    acompanhando = setInterval(atualizar, 1000);
+  }
+
+  carregarCatalogo();
+</script>
+</body>
+</html>
