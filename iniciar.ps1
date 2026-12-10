@@ -4,6 +4,8 @@ $servicos = @(
 )
 
 foreach ($servico in $servicos) {
-    Start-Process powershell -ArgumentList "-NoExit", "-Command", "chcp 65001 > `$null; `$Host.UI.RawUI.WindowTitle='$servico'; java -jar $PSScriptRoot\$servico\target\$servico.jar"
+    $jar = Join-Path $PSScriptRoot "$servico\target\$servico.jar"
+    $comando = "chcp 65001 > `$null; `$Host.UI.RawUI.WindowTitle = '$servico'; java -jar '$jar'"
+    Start-Process powershell -WorkingDirectory $PSScriptRoot -ArgumentList "-NoExit", "-Command", $comando
     Start-Sleep -Milliseconds 800
 }
